@@ -173,7 +173,7 @@ When encountering newly released or custom model identifiers:
 
 No Python installation required. Unpack and run immediately:
 
-1. Download `TokenMonitor-v1.0-Windows.zip` from [GitHub Releases](https://github.com/BeaverMakerLab/OmniToken/releases).
+1. Download `TokenMonitor-v1.1.0-Windows.zip` from [GitHub Releases](https://github.com/BeaverMakerLab/OmniToken/releases).
 2. Extract to any local folder (e.g., `D:\Tools\OmniToken`).
 3. Double-click `TokenMonitor.exe`:
    - A translucent floating HUD appears at your desktop edge;

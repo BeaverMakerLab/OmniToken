@@ -166,7 +166,7 @@ flowchart TD
 
 无需安装 Python 或任何依赖，解压即用：
 
-1. 前往 [GitHub Releases 发行页面](https://github.com/BeaverMakerLab/OmniToken/releases) 下载最新版本的 `TokenMonitor-v1.0-Windows.zip`。
+1. 前往 [GitHub Releases 发行页面](https://github.com/BeaverMakerLab/OmniToken/releases) 下载最新版本的 `TokenMonitor-v1.1.0-Windows.zip`。
 2. 解压到本地任意目录（例如 `D:\Tools\OmniToken`）。
 3. 双击运行 `TokenMonitor.exe`：
    - 桌面边缘自动常驻半透明 HUD 悬浮窗；
