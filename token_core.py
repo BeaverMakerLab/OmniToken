@@ -23,25 +23,66 @@ except ImportError:
 UUID_PATTERN = re.compile(r"([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})")
 
 AGY_MODEL_MAP = {
-    # --- Google Gemini 系列 ---
-    1016: "Gemini 1.5 Pro",
-    1026: "Gemini 1.5 Flash",
-    1036: "Gemini 2.0 Flash",
-    1050: "Gemini 2.0 Pro",
+    # --- Google Gemini 2.5 / 3.x 系列 ---
+    246:  "Gemini 2.5 Pro",
+    312:  "Gemini 2.5 Flash",
+    313:  "Gemini 2.5 Flash",
+    327:  "Gemini 2.5 Pro",
+    329:  "Gemini 2.5 Flash",
+    330:  "Gemini 2.5 Flash Lite",
+    331:  "Gemini 2.5 Pro",
+    332:  "Gemini 2.5 Flash",
+    348:  "Gemini 3 Pro",
+    352:  "Gemini 3 Pro",
+    353:  "Gemini 3 Pro",
+    1009: "Gemini 3 Pro Image",
+    1016: "Gemini 3.1 Pro",
+    1018: "Gemini 3 Flash",
+    1020: "Gemini 3.5 Flash",
+    1021: "Gemini 3.1 Flash Image",
+    1036: "Gemini 3.1 Pro",
+    1037: "Gemini 3.1 Pro",
+    1050: "Gemini 3.1 Flash Lite",
     1059: "Gemini 3.1 Flash",
+    1071: "Gemini 3.6 Flash",
+    1072: "Gemini 3.6 Flash",
+    1073: "Gemini 3.6 Flash",
+    1149: "Gemini 3.5 Flash",
+    1187: "Gemini 3.5 Flash",
     1196: "Gemini 3.6 Flash",
     1298: "Gemini 3.7 Flash",
     1299: "Gemini 3.7 Flash",
-    1300: "Gemini 3.7 Pro",
+    1300: "Gemini 3.7 Flash",
     1318: "Gemini 3.8 Flash",
     1319: "Gemini 3.8 Flash",
-    1320: "Gemini 3.8 Pro",
+    1320: "Gemini 3.8 Flash",
     1322: "Gemini 3.8 Flash",
+
+    # --- Google Gemini 4 系列 (Carbon / Neon / Hydrogen / Argon) ---
+    # Gemini 4 Argon (已退役并路由至 Carbon 计费)
     1417: "Gemini 4 Argon",
     1418: "Gemini 4 Argon",
     1419: "Gemini 4 Argon",
     1420: "Gemini 4 Argon",
     1421: "Gemini 4 Argon",
+    # Gemini 4 Carbon (high: 1427, medium: 1437, low: 1438)
+    1427: "Gemini 4 Carbon",
+    1437: "Gemini 4 Carbon",
+    1438: "Gemini 4 Carbon",
+    # Gemini 4 Hydrogen (high/med/low/xhigh: 1461..1464 & runtime 1525..1527)
+    1461: "Gemini 4 Hydrogen",
+    1462: "Gemini 4 Hydrogen",
+    1463: "Gemini 4 Hydrogen",
+    1464: "Gemini 4 Hydrogen",
+    1525: "Gemini 4 Hydrogen",
+    1526: "Gemini 4 Hydrogen",
+    1527: "Gemini 4 Hydrogen",
+    # Gemini 4 Neon (low/med/high/xhigh: 1465..1468 & runtime 1532)
+    1465: "Gemini 4 Neon",
+    1466: "Gemini 4 Neon",
+    1467: "Gemini 4 Neon",
+    1468: "Gemini 4 Neon",
+    1532: "Gemini 4 Neon",
 
     # --- Anthropic Claude 系列 (Google Antigravity 官方内置与调度模型) ---
     # Claude Opus 5.5 (low: 1400, medium: 1401, high: 1402, max: 1406, default: 1368)
@@ -51,7 +92,8 @@ AGY_MODEL_MAP = {
     1402: "Claude Opus 5.5",
     1406: "Claude Opus 5.5",
 
-    # Claude Sonnet 5.5 (low: 1403, medium: 1404, high: 1405, max: 1407)
+    # Claude Sonnet 5.5 (default: 1377, low: 1403, medium: 1404, high: 1405, max: 1407)
+    1377: "Claude Sonnet 5.5",
     1403: "Claude Sonnet 5.5",
     1404: "Claude Sonnet 5.5",
     1405: "Claude Sonnet 5.5",
@@ -68,11 +110,16 @@ AGY_MODEL_MAP = {
     341:  "Claude 4.5 Haiku",
     1011: "Claude Opus 4.5",
     1012: "Claude Opus 4.5",
+    1026: "Claude Opus 4.6",
     1035: "Claude Sonnet 4.6",
     1254: "Claude Opus 4.8",
+
+    # --- 其它 AGY 调度模型 ---
+    1250: "glm-5.2",
 }
 
 USD_TO_CNY = 7.25
+CACHE_VERSION = 2
 
 def normalize_model_name(name: str) -> str:
     """归一化模型名称，剔除思考强度后缀与日期戳并规范化命名 (支持 Gemini, Claude 等)"""
@@ -82,38 +129,76 @@ def normalize_model_name(name: str) -> str:
     s_lower = s.lower()
 
     # --- Google Gemini 系列 ---
-    if "argon" in s_lower or "gemini-4" in s_lower or "gemini 4" in s_lower:
-        return "Gemini 4 Argon"
-    if "3.8" in s and "flash" in s_lower:
-        return "Gemini 3.8 Flash"
-    if "3.8" in s and "pro" in s_lower:
-        return "Gemini 3.8 Pro"
-    if "3.7" in s and "flash" in s_lower:
-        return "Gemini 3.7 Flash"
-    if "3.7" in s and "pro" in s_lower:
-        return "Gemini 3.7 Pro"
-    if s in ("Gemini 3.8 Flash (High)", "Gemini 3.8 Flash (Low)"):
-        return "Gemini 3.8 Flash"
-    if s in ("Gemini 3.7 Flash (High)", "Gemini 3.7 Flash (Low)"):
-        return "Gemini 3.7 Flash"
+    if "gemini" in s_lower or any(k in s_lower for k in ("argon", "carbon", "neon", "hydrogen")):
+        if "carbon" in s_lower:
+            return "Gemini 4 Carbon"
+        if "neon" in s_lower:
+            return "Gemini 4 Neon"
+        if "hydrogen" in s_lower:
+            return "Gemini 4 Hydrogen"
+        if "argon" in s_lower:
+            return "Gemini 4 Argon"
+        if "gemini-4" in s_lower or "gemini 4" in s_lower:
+            return "Gemini 4 Carbon"
+        if "3.8" in s_lower and "flash" in s_lower:
+            return "Gemini 3.8 Flash"
+        if "3.8" in s_lower and "pro" in s_lower:
+            return "Gemini 3.8 Pro"
+        if "3.7" in s_lower and "flash" in s_lower:
+            return "Gemini 3.7 Flash"
+        if "3.7" in s_lower and "pro" in s_lower:
+            return "Gemini 3.7 Pro"
+        if "3.6" in s_lower and "flash" in s_lower:
+            return "Gemini 3.6 Flash"
+        if "3.5" in s_lower and "flash" in s_lower:
+            return "Gemini 3.5 Flash"
+        if "3.1" in s_lower and "pro" in s_lower:
+            return "Gemini 3.1 Pro"
+        if "3.1" in s_lower and "flash" in s_lower and "lite" in s_lower:
+            return "Gemini 3.1 Flash Lite"
+        if "3.1" in s_lower and "flash" in s_lower and "image" in s_lower:
+            return "Gemini 3.1 Flash Image"
+        if "3.1" in s_lower and "flash" in s_lower:
+            return "Gemini 3.1 Flash"
+        if ("gemini-3-" in s_lower or "gemini 3 " in s_lower or s_lower in ("gemini-3-flash", "gemini-3-pro", "gemini 3 flash", "gemini 3 pro")):
+            if "pro" in s_lower and "image" in s_lower:
+                return "Gemini 3 Pro Image"
+            if "pro" in s_lower:
+                return "Gemini 3 Pro"
+            if "flash" in s_lower:
+                return "Gemini 3 Flash"
+        if "2.5" in s_lower and "pro" in s_lower:
+            return "Gemini 2.5 Pro"
+        if "2.5" in s_lower and "flash" in s_lower and "lite" in s_lower:
+            return "Gemini 2.5 Flash Lite"
+        if "2.5" in s_lower and "flash" in s_lower:
+            return "Gemini 2.5 Flash"
 
     # --- Anthropic Claude 系列 (剔除日期后缀避免误判如 2024、2025 年份中的数字) ---
     s_clean = re.sub(r'[-_]202\d{5}', '', s_lower)
+    if "mythos" in s_clean:
+        if "5.2" in s_clean or "5-2" in s_clean:
+            return "Claude Mythos 5.2"
+        return "Claude Mythos 5.2"
     if "fable" in s_clean:
+        if "5.2" in s_clean or "5-2" in s_clean:
+            return "Claude Fable 5.2"
         if "5.1" in s_clean or "5-1" in s_clean:
             return "Claude Fable 5.1"
         return "Claude Fable 5"
     if "opus" in s_clean:
         if "5.5" in s_clean or "5-5" in s_clean:
             return "Claude Opus 5.5"
-        if "5" in s_clean:
-            return "Claude Opus 5"
         if "4.8" in s_clean or "4-8" in s_clean:
             return "Claude Opus 4.8"
         if "4.7" in s_clean or "4-7" in s_clean:
             return "Claude Opus 4.7"
+        if "4.6" in s_clean or "4-6" in s_clean:
+            return "Claude Opus 4.6"
         if "4.5" in s_clean or "4-5" in s_clean:
             return "Claude Opus 4.5"
+        if "5" in s_clean and not any(x in s_clean for x in ("3.", "3-", "4.", "4-")):
+            return "Claude Opus 5"
         if "4" in s_clean:
             return "Claude 4 Opus"
         if "3" in s_clean:
@@ -122,29 +207,32 @@ def normalize_model_name(name: str) -> str:
     if "sonnet" in s_clean:
         if "5.5" in s_clean or "5-5" in s_clean:
             return "Claude Sonnet 5.5"
-        if "5" in s_clean:
-            return "Claude Sonnet 5.5"
         if "4.6" in s_clean or "4-6" in s_clean:
             return "Claude Sonnet 4.6"
         if "4.5" in s_clean or "4-5" in s_clean:
             return "Claude 4.5 Sonnet"
-        if "4" in s_clean:
-            return "Claude 4 Sonnet"
         if "3.7" in s_clean or "3-7" in s_clean:
             return "Claude 3.7 Sonnet"
         if "3.5" in s_clean or "3-5" in s_clean:
             return "Claude 3.5 Sonnet"
+        if "5" in s_clean and not any(x in s_clean for x in ("3.", "3-", "4.", "4-")):
+            return "Claude Sonnet 5"
+        if "4" in s_clean:
+            return "Claude 4 Sonnet"
         if "3" in s_clean:
             return "Claude 3 Sonnet"
         return "Claude 3.7 Sonnet"
     if "haiku" in s_clean:
-        if "5.5" in s_clean or "5-5" in s_clean or "5" in s_clean:
-            if "3" not in s_clean and "4" not in s_clean:
-                return "Claude Haiku 5.5"
-        if "4.5" in s_clean or "4-5" in s_clean or "4" in s_clean:
+        if "5.5" in s_clean or "5-5" in s_clean:
+            return "Claude Haiku 5.5"
+        if "4.5" in s_clean or "4-5" in s_clean:
             return "Claude 4.5 Haiku"
         if "3.5" in s_clean or "3-5" in s_clean:
             return "Claude 3.5 Haiku"
+        if "5" in s_clean and not any(x in s_clean for x in ("3.", "3-", "4.", "4-")):
+            return "Claude Haiku 5.5"
+        if "4" in s_clean:
+            return "Claude 4.5 Haiku"
         if "3" in s_clean:
             return "Claude 3 Haiku"
         return "Claude 3.5 Haiku"
@@ -161,56 +249,115 @@ def normalize_model_name(name: str) -> str:
 # uncached: 未缓存输入单价, cached: 缓存命中输入单价, output: 输出单价 (含思考Token)
 MODEL_PRICING = {
     # --- Google Gemini 系列 (Antigravity & OpenCode) ---
-    "Gemini 4 Argon":          {"uncached": 2.00, "cached": 0.10, "output": 10.00, "currency": "USD"},
-    "gemini-4-argon":          {"uncached": 2.00, "cached": 0.10, "output": 10.00, "currency": "USD"},
-    "Gemini 3.8 Pro":          {"uncached": 1.25, "cached": 0.3125, "output": 5.00, "currency": "USD"},
-    "Gemini 3.8 Flash":        {"uncached": 0.10, "cached": 0.025, "output": 0.40, "currency": "USD"},
-    "Gemini 3.7 Flash":        {"uncached": 0.10, "cached": 0.025, "output": 0.40, "currency": "USD"},
-    "Gemini 2.0 Flash":        {"uncached": 0.10, "cached": 0.025, "output": 0.40, "currency": "USD"},
-    "Gemini 1.5 Flash":        {"uncached": 0.075, "cached": 0.01875, "output": 0.30, "currency": "USD"},
-    "Gemini 3.7 Pro":          {"uncached": 1.25, "cached": 0.3125, "output": 5.00, "currency": "USD"},
-    "Gemini 2.0 Pro":          {"uncached": 1.25, "cached": 0.3125, "output": 5.00, "currency": "USD"},
-    "Gemini 1.5 Pro":          {"uncached": 1.25, "cached": 0.3125, "output": 5.00, "currency": "USD"},
+    "Gemini 4 Carbon":          {"uncached": 4.00,  "cached": 0.20,    "output": 20.00, "currency": "USD"},
+    "gemini-4-carbon":          {"uncached": 4.00,  "cached": 0.20,    "output": 20.00, "currency": "USD"},
+    "Gemini 4 Neon":            {"uncached": 3.00,  "cached": 0.15,    "output": 15.00, "currency": "USD"},
+    "gemini-4-neon":            {"uncached": 3.00,  "cached": 0.15,    "output": 15.00, "currency": "USD"},
+    "Gemini 4 Hydrogen":        {"uncached": 1.50,  "cached": 0.075,   "output": 7.50,  "currency": "USD"},
+    "gemini-4-hydrogen":        {"uncached": 1.50,  "cached": 0.075,   "output": 7.50,  "currency": "USD"},
+    "Gemini 4 Argon":           {"uncached": 4.00,  "cached": 0.20,    "output": 20.00, "currency": "USD"},
+    "gemini-4-argon":           {"uncached": 4.00,  "cached": 0.20,    "output": 20.00, "currency": "USD"},
+    "Gemini 3.8 Pro":           {"uncached": 1.25,  "cached": 0.3125,  "output": 5.00,  "currency": "USD"},
+    "Gemini 3.8 Flash":         {"uncached": 0.10,  "cached": 0.025,   "output": 0.40,  "currency": "USD"},
+    "Gemini 3.7 Flash":         {"uncached": 0.10,  "cached": 0.025,   "output": 0.40,  "currency": "USD"},
+    "Gemini 3.7 Pro":           {"uncached": 1.25,  "cached": 0.3125,  "output": 5.00,  "currency": "USD"},
+    "Gemini 3.6 Flash":         {"uncached": 0.10,  "cached": 0.025,   "output": 0.40,  "currency": "USD"},
+    "Gemini 3.5 Flash":         {"uncached": 0.10,  "cached": 0.025,   "output": 0.40,  "currency": "USD"},
+    "Gemini 3.1 Pro":           {"uncached": 2.00,  "cached": 0.20,    "output": 12.00, "currency": "USD"},
+    "gemini-3.1-pro":           {"uncached": 2.00,  "cached": 0.20,    "output": 12.00, "currency": "USD"},
+    "Gemini 3.1 Flash Lite":    {"uncached": 0.25,  "cached": 0.025,   "output": 1.50,  "currency": "USD"},
+    "gemini-3.1-flash-lite":    {"uncached": 0.25,  "cached": 0.025,   "output": 1.50,  "currency": "USD"},
+    "Gemini 3.1 Flash":         {"uncached": 0.10,  "cached": 0.025,   "output": 0.40,  "currency": "USD"},
+    "Gemini 3.1 Flash Image":   {"uncached": 0.10,  "cached": 0.025,   "output": 0.40,  "currency": "USD"},
+    "Gemini 3 Pro":             {"uncached": 2.00,  "cached": 0.20,    "output": 12.00, "currency": "USD"},
+    "gemini-3-pro":             {"uncached": 2.00,  "cached": 0.20,    "output": 12.00, "currency": "USD"},
+    "Gemini 3 Pro Image":       {"uncached": 2.00,  "cached": 0.20,    "output": 12.00, "currency": "USD"},
+    "Gemini 3 Flash":           {"uncached": 0.50,  "cached": 0.05,    "output": 3.00,  "currency": "USD"},
+    "gemini-3-flash":           {"uncached": 0.50,  "cached": 0.05,    "output": 3.00,  "currency": "USD"},
+    "Gemini 2.5 Pro":           {"uncached": 1.25,  "cached": 0.125,   "output": 10.00, "currency": "USD"},
+    "gemini-2.5-pro":           {"uncached": 1.25,  "cached": 0.125,   "output": 10.00, "currency": "USD"},
+    "Gemini 2.5 Flash":         {"uncached": 0.30,  "cached": 0.03,    "output": 2.50,  "currency": "USD"},
+    "gemini-2.5-flash":         {"uncached": 0.30,  "cached": 0.03,    "output": 2.50,  "currency": "USD"},
+    "Gemini 2.5 Flash Lite":    {"uncached": 0.10,  "cached": 0.01,    "output": 0.40,  "currency": "USD"},
+    "gemini-2.5-flash-lite":    {"uncached": 0.10,  "cached": 0.01,    "output": 0.40,  "currency": "USD"},
+    "Gemini 2.0 Flash":         {"uncached": 0.10,  "cached": 0.025,   "output": 0.40,  "currency": "USD"},
+    "Gemini 1.5 Flash":         {"uncached": 0.075, "cached": 0.01875, "output": 0.30,  "currency": "USD"},
+    "Gemini 2.0 Pro":           {"uncached": 1.25,  "cached": 0.3125,  "output": 5.00,  "currency": "USD"},
+    "Gemini 1.5 Pro":           {"uncached": 1.25,  "cached": 0.3125,  "output": 5.00,  "currency": "USD"},
     # 兼容历史缓存数据的旧键
-    "Gemini 4 Argon (High)":   {"uncached": 2.00, "cached": 0.10, "output": 10.00, "currency": "USD"},
-    "Gemini 4 Argon (Medium)": {"uncached": 2.00, "cached": 0.10, "output": 10.00, "currency": "USD"},
-    "Gemini 4 Argon (Low)":    {"uncached": 2.00, "cached": 0.10, "output": 10.00, "currency": "USD"},
-    "gemini-4-argon-high":     {"uncached": 2.00, "cached": 0.10, "output": 10.00, "currency": "USD"},
-    "gemini-4-argon-medium":   {"uncached": 2.00, "cached": 0.10, "output": 10.00, "currency": "USD"},
-    "gemini-4-argon-low":      {"uncached": 2.00, "cached": 0.10, "output": 10.00, "currency": "USD"},
-    "Gemini 3.8 Flash (High)": {"uncached": 0.10, "cached": 0.025, "output": 0.40, "currency": "USD"},
-    "Gemini 3.8 Flash (Low)":  {"uncached": 0.10, "cached": 0.025, "output": 0.40, "currency": "USD"},
-    "Gemini 3.7 Flash (High)": {"uncached": 0.10, "cached": 0.025, "output": 0.40, "currency": "USD"},
-    "Gemini 3.7 Flash (Low)":  {"uncached": 0.10, "cached": 0.025, "output": 0.40, "currency": "USD"},
+    "Gemini 4 Argon (High)":    {"uncached": 4.00,  "cached": 0.20,    "output": 20.00, "currency": "USD"},
+    "Gemini 4 Argon (Medium)":  {"uncached": 4.00,  "cached": 0.20,    "output": 20.00, "currency": "USD"},
+    "Gemini 4 Argon (Low)":     {"uncached": 4.00,  "cached": 0.20,    "output": 20.00, "currency": "USD"},
+    "gemini-4-argon-high":      {"uncached": 4.00,  "cached": 0.20,    "output": 20.00, "currency": "USD"},
+    "gemini-4-argon-medium":    {"uncached": 4.00,  "cached": 0.20,    "output": 20.00, "currency": "USD"},
+    "gemini-4-argon-low":       {"uncached": 4.00,  "cached": 0.20,    "output": 20.00, "currency": "USD"},
+    "Gemini 3.8 Flash (High)":  {"uncached": 0.10,  "cached": 0.025,   "output": 0.40,  "currency": "USD"},
+    "Gemini 3.8 Flash (Low)":   {"uncached": 0.10,  "cached": 0.025,   "output": 0.40,  "currency": "USD"},
+    "Gemini 3.7 Flash (High)":  {"uncached": 0.10,  "cached": 0.025,   "output": 0.40,  "currency": "USD"},
+    "Gemini 3.7 Flash (Low)":   {"uncached": 0.10,  "cached": 0.025,   "output": 0.40,  "currency": "USD"},
 
-    # --- OpenAI Codex 系列 ---
-    "gpt-6-astra":   {"uncached": 5.00, "cached": 2.50, "output": 20.00, "currency": "USD"},
-    "gpt-6.1-sol":   {"uncached": 2.50, "cached": 1.25, "output": 10.00, "currency": "USD"},
-    "gpt-6-sol":     {"uncached": 2.50, "cached": 1.25, "output": 10.00, "currency": "USD"},
-    "gpt-5.6-sol":   {"uncached": 2.50, "cached": 1.25, "output": 10.00, "currency": "USD"},
-    "gpt-5.6-terra": {"uncached": 1.00, "cached": 0.50, "output": 4.00, "currency": "USD"},
-    "gpt-6-luna":    {"uncached": 0.15, "cached": 0.075, "output": 0.60, "currency": "USD"},
-    "gpt-5.6-luna":  {"uncached": 0.15, "cached": 0.075, "output": 0.60, "currency": "USD"},
-    "gpt-4o":        {"uncached": 2.50, "cached": 1.25, "output": 10.00, "currency": "USD"},
-    "gpt-4o-mini":   {"uncached": 0.15, "cached": 0.075, "output": 0.60, "currency": "USD"},
-    "o1":            {"uncached": 15.00, "cached": 7.50, "output": 60.00, "currency": "USD"},
-    "o3-mini":       {"uncached": 1.10, "cached": 0.55, "output": 4.40, "currency": "USD"},
+    # --- OpenAI GPT / Codex 系列 ---
+    "gpt-6.3-astra":     {"uncached": 8.00,  "cached": 0.40,  "output": 40.00, "currency": "USD"},
+    "gpt-6.2-astra":     {"uncached": 8.00,  "cached": 0.40,  "output": 40.00, "currency": "USD"},
+    "gpt-6.1-astra":     {"uncached": 8.00,  "cached": 0.40,  "output": 40.00, "currency": "USD"},
+    "gpt-6-astra":       {"uncached": 8.00,  "cached": 0.40,  "output": 40.00, "currency": "USD"},
+    "gpt-6.3-sol":       {"uncached": 2.00,  "cached": 0.10,  "output": 10.00, "currency": "USD"},
+    "gpt-6.2-sol":       {"uncached": 2.00,  "cached": 0.10,  "output": 10.00, "currency": "USD"},
+    "gpt-6.1-sol":       {"uncached": 2.00,  "cached": 0.10,  "output": 10.00, "currency": "USD"},
+    "gpt-6-sol":         {"uncached": 2.00,  "cached": 0.10,  "output": 10.00, "currency": "USD"},
+    "gpt-6.2-terra":     {"uncached": 1.00,  "cached": 0.05,  "output": 5.00,  "currency": "USD"},
+    "gpt-6.1-terra":     {"uncached": 1.00,  "cached": 0.05,  "output": 5.00,  "currency": "USD"},
+    "gpt-6-terra":       {"uncached": 1.00,  "cached": 0.05,  "output": 5.00,  "currency": "USD"},
+    "gpt-6.2-luna":      {"uncached": 0.10,  "cached": 0.01,  "output": 0.50,  "currency": "USD"},
+    "gpt-6.1-luna":      {"uncached": 0.10,  "cached": 0.01,  "output": 0.50,  "currency": "USD"},
+    "gpt-6-luna":        {"uncached": 0.10,  "cached": 0.01,  "output": 0.50,  "currency": "USD"},
+    "gpt-5.6-sol":       {"uncached": 2.50,  "cached": 1.25,  "output": 10.00, "currency": "USD"},
+    "gpt-5.6-terra":     {"uncached": 1.00,  "cached": 0.50,  "output": 4.00,  "currency": "USD"},
+    "gpt-5.6-luna":      {"uncached": 0.15,  "cached": 0.075, "output": 0.60,  "currency": "USD"},
+    "gpt-5.4":           {"uncached": 1.75,  "cached": 0.175, "output": 14.00, "currency": "USD"},
+    "gpt-5.3-codex":     {"uncached": 1.75,  "cached": 0.175, "output": 14.00, "currency": "USD"},
+    "gpt-5-codex":       {"uncached": 1.25,  "cached": 0.125, "output": 10.00, "currency": "USD"},
+    "gpt-5":             {"uncached": 1.25,  "cached": 0.125, "output": 10.00, "currency": "USD"},
+    "gpt-5-mini":        {"uncached": 0.25,  "cached": 0.025, "output": 2.00,  "currency": "USD"},
+    "gpt-5-nano":        {"uncached": 0.05,  "cached": 0.005, "output": 0.40,  "currency": "USD"},
+    "codex-auto-review": {"uncached": 2.00,  "cached": 0.10,  "output": 10.00, "currency": "USD"},
+    "gpt-4.1":           {"uncached": 2.00,  "cached": 0.50,  "output": 8.00,  "currency": "USD"},
+    "gpt-4.1-mini":      {"uncached": 0.40,  "cached": 0.10,  "output": 1.60,  "currency": "USD"},
+    "gpt-4.1-nano":      {"uncached": 0.10,  "cached": 0.025, "output": 0.40,  "currency": "USD"},
+    "gpt-4o":            {"uncached": 2.50,  "cached": 1.25,  "output": 10.00, "currency": "USD"},
+    "gpt-4o-mini":       {"uncached": 0.15,  "cached": 0.075, "output": 0.60,  "currency": "USD"},
+    "o4-mini":           {"uncached": 1.10,  "cached": 0.275, "output": 4.40,  "currency": "USD"},
+    "o3":                {"uncached": 2.00,  "cached": 0.50,  "output": 8.00,  "currency": "USD"},
+    "o3-mini":           {"uncached": 1.10,  "cached": 0.55,  "output": 4.40,  "currency": "USD"},
+    "o1":                {"uncached": 15.00, "cached": 7.50,  "output": 60.00, "currency": "USD"},
 
     # --- DeepSeek 系列 ---
-    "deepseek-flash":    {"uncached": 0.14, "cached": 0.014, "output": 0.28, "currency": "USD"},
-    "deepseek-v4-flash": {"uncached": 0.14, "cached": 0.014, "output": 0.28, "currency": "USD"},
-    "deepseek-chat":     {"uncached": 0.14, "cached": 0.014, "output": 0.28, "currency": "USD"},
-    "deepseek-v4-pro":   {"uncached": 0.55, "cached": 0.14, "output": 2.19, "currency": "USD"},
-    "deepseek-reasoner": {"uncached": 0.55, "cached": 0.14, "output": 2.19, "currency": "USD"},
-    "deepseek-r1":       {"uncached": 0.55, "cached": 0.14, "output": 2.19, "currency": "USD"},
+    "deepseek-v4.1-flash": {"uncached": 0.15, "cached": 0.003, "output": 0.60, "currency": "USD"},
+    "deepseek-flash":      {"uncached": 0.14, "cached": 0.014, "output": 0.28, "currency": "USD"},
+    "deepseek-v4-flash":   {"uncached": 0.14, "cached": 0.014, "output": 0.28, "currency": "USD"},
+    "deepseek-chat":       {"uncached": 0.14, "cached": 0.014, "output": 0.28, "currency": "USD"},
+    "deepseek-v4-pro":     {"uncached": 0.55, "cached": 0.14,  "output": 2.19, "currency": "USD"},
+    "deepseek-reasoner":   {"uncached": 0.55, "cached": 0.14,  "output": 2.19, "currency": "USD"},
+    "deepseek-r1":         {"uncached": 0.55, "cached": 0.14,  "output": 2.19, "currency": "USD"},
 
     # --- OpenCode / 通用国产旗舰 ---
-    "glm-5.2":           {"uncached": 1.00, "cached": 0.20, "output": 2.00, "currency": "USD"},
+    "glm-5.2":           {"uncached": 1.00, "cached": 0.20, "output": 2.00,  "currency": "USD"},
+    "glm-5.1":           {"uncached": 1.40, "cached": 0.26, "output": 4.40,  "currency": "USD"},
+    "kimi-k2.7-code":    {"uncached": 0.95, "cached": 0.19, "output": 4.00,  "currency": "USD"},
+    "kimi-k2.7":         {"uncached": 0.95, "cached": 0.19, "output": 4.00,  "currency": "USD"},
+    "kimi-k2.6":         {"uncached": 0.95, "cached": 0.19, "output": 4.00,  "currency": "USD"},
     "qwen3.7-max":       {"uncached": 2.50, "cached": 0.60, "output": 10.00, "currency": "USD"},
-    "minimax-m3":        {"uncached": 1.00, "cached": 0.25, "output": 4.00, "currency": "USD"},
+    "minimax-m3":        {"uncached": 1.00, "cached": 0.25, "output": 4.00,  "currency": "USD"},
+    "mimo-v2.5-free":    {"uncached": 0.00, "cached": 0.00, "output": 0.00,  "currency": "USD"},
 
     # --- Anthropic Claude 系列 (全代际完整官方阶梯单价) ---
-    # Fable 系列 (顶级前沿长思维链推理与智能体旗舰)
+    # Fable / Mythos 系列 (顶级前沿长思维链推理与智能体旗舰)
+    "Claude Fable 5.2":        {"uncached": 8.00,  "cached": 0.20,  "output": 40.00, "currency": "USD"},
+    "claude-fable-5.2":        {"uncached": 8.00,  "cached": 0.20,  "output": 40.00, "currency": "USD"},
+    "claude-fable-5-2":        {"uncached": 8.00,  "cached": 0.20,  "output": 40.00, "currency": "USD"},
+    "Claude Mythos 5.2":       {"uncached": 8.00,  "cached": 0.20,  "output": 40.00, "currency": "USD"},
+    "claude-mythos-5.2":       {"uncached": 8.00,  "cached": 0.20,  "output": 40.00, "currency": "USD"},
+    "claude-mythos-5-2":       {"uncached": 8.00,  "cached": 0.20,  "output": 40.00, "currency": "USD"},
     "Claude Fable 5.1":        {"uncached": 10.00, "cached": 0.25,  "output": 50.00, "currency": "USD"},
     "claude-fable-5.1":        {"uncached": 10.00, "cached": 0.25,  "output": 50.00, "currency": "USD"},
     "claude-fable-5-1":        {"uncached": 10.00, "cached": 0.25,  "output": 50.00, "currency": "USD"},
@@ -224,11 +371,15 @@ MODEL_PRICING = {
     "claude-opus-5-5":         {"uncached": 4.00,  "cached": 0.20,  "output": 20.00, "currency": "USD"},
     "Claude Opus 5":           {"uncached": 5.00,  "cached": 0.50,  "output": 25.00, "currency": "USD"},
     "claude-opus-5":           {"uncached": 5.00,  "cached": 0.50,  "output": 25.00, "currency": "USD"},
-    "Claude Opus 4.8":         {"uncached": 15.00, "cached": 1.50,  "output": 75.00, "currency": "USD"},
-    "Claude Opus 4.7":         {"uncached": 15.00, "cached": 1.50,  "output": 75.00, "currency": "USD"},
-    "claude-opus-4-7":         {"uncached": 15.00, "cached": 1.50,  "output": 75.00, "currency": "USD"},
-    "claude-opus-4.7":         {"uncached": 15.00, "cached": 1.50,  "output": 75.00, "currency": "USD"},
-    "Claude Opus 4.5":         {"uncached": 15.00, "cached": 1.50,  "output": 75.00, "currency": "USD"},
+    "Claude Opus 4.8":         {"uncached": 5.00,  "cached": 0.50,  "output": 25.00, "currency": "USD"},
+    "Claude Opus 4.7":         {"uncached": 5.00,  "cached": 0.50,  "output": 25.00, "currency": "USD"},
+    "claude-opus-4-7":         {"uncached": 5.00,  "cached": 0.50,  "output": 25.00, "currency": "USD"},
+    "claude-opus-4.7":         {"uncached": 5.00,  "cached": 0.50,  "output": 25.00, "currency": "USD"},
+    "Claude Opus 4.6":         {"uncached": 5.00,  "cached": 0.50,  "output": 25.00, "currency": "USD"},
+    "claude-opus-4-6":         {"uncached": 5.00,  "cached": 0.50,  "output": 25.00, "currency": "USD"},
+    "claude-opus-4.6":         {"uncached": 5.00,  "cached": 0.50,  "output": 25.00, "currency": "USD"},
+    "Claude Opus 4.5":         {"uncached": 5.00,  "cached": 0.50,  "output": 25.00, "currency": "USD"},
+    "claude-opus-4-5":         {"uncached": 5.00,  "cached": 0.50,  "output": 25.00, "currency": "USD"},
     "Claude 4 Opus":           {"uncached": 15.00, "cached": 1.50,  "output": 75.00, "currency": "USD"},
     "Claude 3 Opus":           {"uncached": 15.00, "cached": 1.50,  "output": 75.00, "currency": "USD"},
     "claude-3-opus":           {"uncached": 15.00, "cached": 1.50,  "output": 75.00, "currency": "USD"},
@@ -238,31 +389,33 @@ MODEL_PRICING = {
     "Claude Sonnet 5.5":       {"uncached": 2.00,  "cached": 0.10,  "output": 10.00, "currency": "USD"},
     "claude-sonnet-5.5":       {"uncached": 2.00,  "cached": 0.10,  "output": 10.00, "currency": "USD"},
     "claude-sonnet-5-5":       {"uncached": 2.00,  "cached": 0.10,  "output": 10.00, "currency": "USD"},
+    "Claude Sonnet 5":         {"uncached": 2.00,  "cached": 0.20,  "output": 10.00, "currency": "USD"},
+    "claude-sonnet-5":         {"uncached": 2.00,  "cached": 0.20,  "output": 10.00, "currency": "USD"},
     "Claude Sonnet 4.6":       {"uncached": 3.00,  "cached": 0.30,  "output": 15.00, "currency": "USD"},
     "Claude 4.5 Sonnet":       {"uncached": 3.00,  "cached": 0.30,  "output": 15.00, "currency": "USD"},
     "Claude 4 Sonnet":         {"uncached": 3.00,  "cached": 0.30,  "output": 15.00, "currency": "USD"},
     "Claude 3.7 Sonnet":       {"uncached": 3.00,  "cached": 0.30,  "output": 15.00, "currency": "USD"},
     "claude-3-7-sonnet":       {"uncached": 3.00,  "cached": 0.30,  "output": 15.00, "currency": "USD"},
     "claude-3.7-sonnet":       {"uncached": 3.00,  "cached": 0.30,  "output": 15.00, "currency": "USD"},
-    "claude-3-7-sonnet-20250219": {"uncached": 3.00, "cached": 0.30, "output": 15.00, "currency": "USD"},
+    "claude-3-7-sonnet-20250219": {"uncached": 3.00, "cached": 0.30,  "output": 15.00, "currency": "USD"},
     "Claude 3.5 Sonnet":       {"uncached": 3.00,  "cached": 0.30,  "output": 15.00, "currency": "USD"},
     "claude-3-5-sonnet":       {"uncached": 3.00,  "cached": 0.30,  "output": 15.00, "currency": "USD"},
     "claude-3.5-sonnet":       {"uncached": 3.00,  "cached": 0.30,  "output": 15.00, "currency": "USD"},
-    "claude-3-5-sonnet-20241022": {"uncached": 3.00, "cached": 0.30, "output": 15.00, "currency": "USD"},
-    "claude-3-5-sonnet-20240620": {"uncached": 3.00, "cached": 0.30, "output": 15.00, "currency": "USD"},
+    "claude-3-5-sonnet-20241022": {"uncached": 3.00, "cached": 0.30,  "output": 15.00, "currency": "USD"},
+    "claude-3-5-sonnet-20240620": {"uncached": 3.00, "cached": 0.30,  "output": 15.00, "currency": "USD"},
     "Claude 3 Sonnet":         {"uncached": 3.00,  "cached": 0.30,  "output": 15.00, "currency": "USD"},
     "claude-3-sonnet":         {"uncached": 3.00,  "cached": 0.30,  "output": 15.00, "currency": "USD"},
-    "claude-3-sonnet-20240229": {"uncached": 3.00, "cached": 0.30, "output": 15.00, "currency": "USD"},
+    "claude-3-sonnet-20240229": {"uncached": 3.00, "cached": 0.30,  "output": 15.00, "currency": "USD"},
 
     # Haiku 系列 (极速轻量吞吐)
     "Claude Haiku 5.5":        {"uncached": 0.10,  "cached": 0.01,  "output": 0.50,  "currency": "USD"},
     "claude-haiku-5.5":        {"uncached": 0.10,  "cached": 0.01,  "output": 0.50,  "currency": "USD"},
     "claude-haiku-5-5":        {"uncached": 0.10,  "cached": 0.01,  "output": 0.50,  "currency": "USD"},
-    "Claude 4.5 Haiku":        {"uncached": 0.80,  "cached": 0.08,  "output": 4.00,  "currency": "USD"},
+    "Claude 4.5 Haiku":        {"uncached": 1.00,  "cached": 0.10,  "output": 5.00,  "currency": "USD"},
     "Claude 3.5 Haiku":        {"uncached": 0.80,  "cached": 0.08,  "output": 4.00,  "currency": "USD"},
     "claude-3-5-haiku":        {"uncached": 0.80,  "cached": 0.08,  "output": 4.00,  "currency": "USD"},
     "claude-3.5-haiku":        {"uncached": 0.80,  "cached": 0.08,  "output": 4.00,  "currency": "USD"},
-    "claude-3-5-haiku-20241022": {"uncached": 0.80, "cached": 0.08, "output": 4.00, "currency": "USD"},
+    "claude-3-5-haiku-20241022": {"uncached": 0.80, "cached": 0.08,  "output": 4.00,  "currency": "USD"},
     "Claude 3 Haiku":          {"uncached": 0.25,  "cached": 0.025, "output": 1.25,  "currency": "USD"},
     "claude-3-haiku":          {"uncached": 0.25,  "cached": 0.025, "output": 1.25,  "currency": "USD"},
     "claude-3-haiku-20240307": {"uncached": 0.25,  "cached": 0.025, "output": 1.25,  "currency": "USD"},
@@ -282,26 +435,40 @@ def get_pricing_for_model(model_name: str) -> dict:
         return MODEL_PRICING[model_name]
     
     m_lower = model_name.lower()
-    if "fable" in m_lower:
-        return {"uncached": 10.00, "cached": 0.25, "output": 50.00, "currency": "USD"}
+    if m_lower.endswith("-free") or " free" in m_lower:
+        return {"uncached": 0.00, "cached": 0.00, "output": 0.00, "currency": "USD"}
+    if "fable" in m_lower or "mythos" in m_lower:
+        return {"uncached": 8.00, "cached": 0.20, "output": 40.00, "currency": "USD"}
     elif "opus" in m_lower:
-        if "5" in m_lower:
+        if "5" in m_lower and "4." not in m_lower:
             return {"uncached": 4.00, "cached": 0.20, "output": 20.00, "currency": "USD"}
+        if any(x in m_lower for x in ("4.5", "4.6", "4.7", "4.8")):
+            return {"uncached": 5.00, "cached": 0.50, "output": 25.00, "currency": "USD"}
         return {"uncached": 15.00, "cached": 1.50, "output": 75.00, "currency": "USD"}
     elif "sonnet" in m_lower:
-        if "5" in m_lower:
+        if "5" in m_lower and not any(x in m_lower for x in ("3.", "4.")):
             return {"uncached": 2.00, "cached": 0.10, "output": 10.00, "currency": "USD"}
         return {"uncached": 3.00, "cached": 0.30, "output": 15.00, "currency": "USD"}
     elif "haiku" in m_lower:
-        if "5" in m_lower:
+        if "5" in m_lower and not any(x in m_lower for x in ("3.", "4.")):
             return {"uncached": 0.10, "cached": 0.01, "output": 0.50, "currency": "USD"}
         return {"uncached": 0.80, "cached": 0.08, "output": 4.00, "currency": "USD"}
-    elif "argon" in m_lower:
+    elif "carbon" in m_lower or "argon" in m_lower:
+        return {"uncached": 4.00, "cached": 0.20, "output": 20.00, "currency": "USD"}
+    elif "neon" in m_lower:
+        return {"uncached": 3.00, "cached": 0.15, "output": 15.00, "currency": "USD"}
+    elif "hydrogen" in m_lower:
+        return {"uncached": 1.50, "cached": 0.075, "output": 7.50, "currency": "USD"}
+    elif "astra" in m_lower:
+        return {"uncached": 8.00, "cached": 0.40, "output": 40.00, "currency": "USD"}
+    elif "sol" in m_lower:
         return {"uncached": 2.00, "cached": 0.10, "output": 10.00, "currency": "USD"}
-    elif "flash" in m_lower or "luna" in m_lower or "mini" in m_lower:
+    elif "terra" in m_lower:
+        return {"uncached": 1.00, "cached": 0.05, "output": 5.00, "currency": "USD"}
+    elif "flash" in m_lower or "luna" in m_lower or "mini" in m_lower or "nano" in m_lower:
         return {"uncached": 0.10, "cached": 0.025, "output": 0.40, "currency": "USD"}
-    elif "pro" in m_lower or "astra" in m_lower or "reasoner" in m_lower or "r1" in m_lower:
-        return {"uncached": 2.50, "cached": 0.625, "output": 10.00, "currency": "USD"}
+    elif "pro" in m_lower or "reasoner" in m_lower or "r1" in m_lower:
+        return {"uncached": 2.00, "cached": 0.20, "output": 10.00, "currency": "USD"}
     else:
         return {"uncached": 1.00, "cached": 0.25, "output": 4.00, "currency": "USD"}
 
@@ -359,6 +526,81 @@ def decode_protobuf(data: bytes) -> dict:
             break
     return res
 
+def decode_protobuf_all(data: bytes) -> dict:
+    """保留同 Tag 重复字段（用于解析 gen_metadata 中的 repeated map entry）"""
+    i = 0
+    res = {}
+    length_data = len(data)
+    while i < length_data:
+        shift = 0
+        key = 0
+        while True:
+            if i >= length_data: return res
+            b = data[i]
+            i += 1
+            key |= (b & 0x7F) << shift
+            shift += 7
+            if not (b & 0x80): break
+        field_num = key >> 3
+        wire_type = key & 7
+        if wire_type == 0:
+            shift = 0
+            val = 0
+            while True:
+                if i >= length_data: break
+                b = data[i]
+                i += 1
+                val |= (b & 0x7F) << shift
+                shift += 7
+                if not (b & 0x80): break
+            res.setdefault(field_num, []).append(val)
+        elif wire_type == 2:
+            shift = 0
+            length = 0
+            while True:
+                if i >= length_data: break
+                b = data[i]
+                i += 1
+                length |= (b & 0x7F) << shift
+                shift += 7
+                if not (b & 0x80): break
+            subdata = data[i : i + length]
+            i += length
+            res.setdefault(field_num, []).append(subdata)
+        elif wire_type == 1:
+            i += 8
+        elif wire_type == 5:
+            i += 4
+        else:
+            break
+    return res
+
+def _load_dynamic_agy_models(cursor, dynamic_map: dict):
+    """当遇到 AGY_MODEL_MAP 未收录的新 model_id 时，从本地 gen_metadata 自动解析映射"""
+    try:
+        for (gm_bytes,) in cursor.execute("SELECT data FROM gen_metadata WHERE data IS NOT NULL"):
+            top = decode_protobuf_all(gm_bytes)
+            if 1 not in top or not isinstance(top[1][0], bytes):
+                continue
+            f1 = decode_protobuf_all(top[1][0])
+            disp = f1[21][0].decode("utf-8", errors="ignore") if 21 in f1 and isinstance(f1[21][0], bytes) else ""
+            slug = f1[19][0].decode("utf-8", errors="ignore") if 19 in f1 and isinstance(f1[19][0], bytes) else ""
+            raw_name = (disp or slug).strip()
+            if not raw_name:
+                continue
+            for entry in f1.get(20, []):
+                if isinstance(entry, bytes):
+                    kv = decode_protobuf_all(entry)
+                    if 1 in kv and 2 in kv and kv[1][0] == b"model_enum" and isinstance(kv[2][0], bytes):
+                        enum_str = kv[2][0].decode("utf-8", errors="ignore")
+                        m = re.match(r"^MODEL_PLACEHOLDER_M(\d+)$", enum_str)
+                        if m:
+                            mid = 1000 + int(m.group(1))
+                            dynamic_map[mid] = normalize_model_name(raw_name)
+                        break
+    except Exception:
+        pass
+
 def scan_antigravity(gemini_dir: str, start_ts: float, end_ts: float):
     dbs = glob.glob(os.path.join(gemini_dir, "*", "conversations", "*.db"))
     records = []
@@ -367,6 +609,7 @@ def scan_antigravity(gemini_dir: str, start_ts: float, end_ts: float):
         "cand_out": 0, "thinking": 0, "text_out": 0, "app": "", "client": "Antigravity", "title": "", "model": "", "cost_usd": 0.0
     })
     seen_step_signatures = set()
+    dynamic_model_map = {}
 
     for db_path in dbs:
         try:
@@ -415,6 +658,7 @@ def scan_antigravity(gemini_dir: str, start_ts: float, end_ts: float):
                 pass
 
             rows = cursor.execute("SELECT idx, metadata FROM steps WHERE metadata IS NOT NULL AND idx >= ?", (min_idx,)).fetchall()
+            gm_loaded = False
             for r in rows:
                 meta_bytes = r[1]
                 if not meta_bytes: continue
@@ -442,7 +686,12 @@ def scan_antigravity(gemini_dir: str, start_ts: float, end_ts: float):
                         continue
                     seen_step_signatures.add(sig)
 
-                    model_name = AGY_MODEL_MAP.get(model_id, f"Model-{model_id}")
+                    model_name = AGY_MODEL_MAP.get(model_id)
+                    if not model_name:
+                        if model_id not in dynamic_model_map and not gm_loaded:
+                            _load_dynamic_agy_models(cursor, dynamic_model_map)
+                            gm_loaded = True
+                        model_name = dynamic_model_map.get(model_id, f"Model-{model_id}")
                     cost_usd = calc_cost(uncached_in, cached_in, cand_out, model_name)
                     dt_obj = datetime.datetime.fromtimestamp(ts)
                     rec = {
@@ -568,7 +817,7 @@ def scan_codex(codex_dir: str, start_ts: float, end_ts: float):
                             child_trigger_passed = True
                         continue
 
-                    if "token_count" not in line and "thread_settings_applied" not in line:
+                    if "token_count" not in line and "thread_settings_applied" not in line and "turn_context" not in line:
                         continue
 
                     try:
@@ -577,6 +826,11 @@ def scan_codex(codex_dir: str, start_ts: float, end_ts: float):
                         continue
 
                     t = data.get("type")
+                    if t == "turn_context":
+                        sm = data.get("payload", {}).get("model")
+                        if sm:
+                            current_model = sm
+                        continue
                     if t != "event_msg": continue
                     payload = data.get("payload", {})
                     p_type = payload.get("type")
@@ -1173,7 +1427,7 @@ def load_history_cache(yesterday_str: str):
     try:
         with open(cache_path, "r", encoding="utf-8") as f:
             data = json.load(f)
-            if data.get("version") == 1 and data.get("last_cached_day", "") >= yesterday_str:
+            if data.get("version") == CACHE_VERSION and data.get("last_cached_day", "") >= yesterday_str:
                 for r in data.get("agy_recs", []):
                     r["model"] = normalize_model_name(r.get("model"))
                 for c in data.get("agy_convos", {}).values():
@@ -1323,7 +1577,7 @@ def get_combined_stats(gemini_dir=None, codex_dir=None, dsh_dir=None, opencode_d
 
             # 持久化所有截止到昨天的不可变历史记录
             cache_to_save = {
-                "version": 1,
+                "version": CACHE_VERSION,
                 "last_cached_day": yesterday_str,
                 "saved_at": now.strftime("%Y-%m-%d %H:%M:%S"),
                 "agy_recs": [r for r in all_agy_recs if r["day"] < today_str],

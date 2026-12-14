@@ -716,7 +716,7 @@
           : `￥${(c.cost_cny || 0).toFixed(c.cost_cny >= 10 ? 2 : 3)}`;
 
         const titleStr = c.title ? (c.title.length > 30 ? c.title.substring(0, 28) + '...' : c.title) : c.id;
-        const cleanModel = (c.model || '-').replace(/\s*\((High|Low)\)/g, '');
+        const cleanModel = (c.model || '-').replace(/\s*\((XHigh|High|Medium|Low|Max|Thinking)\)/g, '');
         tr.innerHTML = `
           <td title="${c.title || c.id}"><strong>${titleStr}</strong></td>
           <td>${clientBadge}</td>

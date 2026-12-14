@@ -103,56 +103,67 @@ flowchart TD
 
 | Platform | Model Name | Uncached Input | Cache Read | Output (incl. Thinking) | Notes & Highlights |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **Google Antigravity** | `Gemini 4 Argon` | \$2.00 | \$0.10 | \$10.00 | Next-gen frontier reasoning flagship (launch promo) |
-| | `Gemini 3.8 Pro` | \$1.25 | \$0.3125 | \$5.00 | 3.8 top-tier deep reasoning & architecture |
-| | `Gemini 3.8 Flash` | \$0.10 | \$0.025 | \$0.40 | Next-gen high-throughput flagship (all thinking budgets) |
-| | `Gemini 3.7 Flash` | \$0.10 | \$0.025 | \$0.40 | 3.7 hybrid reasoning speed edition |
-| | `Claude Opus 5.5 / Sonnet 5.5` | Dynamic Match | Dynamic Match | Dynamic Match | Natively resolved from AGY internal binary & dispatch enums |
-| | `Gemini 2.0 Flash` | \$0.10 | \$0.025 | \$0.40 | 2.0 multimodal speed flagship |
-| | `Gemini 1.5 Flash` | \$0.075 | \$0.01875 | \$0.30 | High efficiency lightweight model |
-| | `Gemini 3.7 Pro` | \$1.25 | \$0.3125 | \$5.00 | Deep reasoning & coding flagship |
-| | `Gemini 2.0 Pro` | \$1.25 | \$0.3125 | \$5.00 | Advanced code & logic model |
-| | `Gemini 1.5 Pro` | \$1.25 | \$0.3125 | \$5.00 | 2M context long-horizon understanding |
-| **OpenAI Codex** | `gpt-6-astra` | \$5.00 | \$2.50 | \$20.00 | Advanced large-parameter coding flagship |
-| | `gpt-6.1-sol` | \$2.50 | \$1.25 | \$10.00 | Flagship intelligence & balanced generation |
-| | `gpt-6-sol` | \$2.50 | \$1.25 | \$10.00 | Flagship general reasoning |
-| | `gpt-5.6-sol` | \$2.50 | \$1.25 | \$10.00 | Highly reliable software engineering model |
-| | `gpt-5.6-terra` | \$1.00 | \$0.50 | \$4.00 | Balanced efficiency workhorse |
-| | `gpt-6-luna` | \$0.15 | \$0.075 | \$0.60 | Ultra-fast lightweight response model |
-| | `gpt-5.6-luna` | \$0.15 | \$0.075 | \$0.60 | Low-latency lightweight model |
-| | `gpt-4o` | \$2.50 | \$1.25 | \$10.00 | Versatile general coding flagship |
-| | `gpt-4o-mini` | \$0.15 | \$0.075 | \$0.60 | High-efficiency small model |
-| | `o1` (OpenAI o1) | \$15.00 | \$7.50 | \$60.00 | Deep RL chain-of-thought reasoning |
-| | `o3-mini` | \$1.10 | \$0.55 | \$4.40 | STEM & competitive coding reasoning model |
-| **DeepSeek** | `deepseek-chat` (V3) | \$0.14 | \$0.014 | \$0.28 | Industry benchmark general dialogue |
+| **Google Antigravity** | `Gemini 4 Carbon` | \$4.00 | \$0.20 | \$20.00 | 4th-gen frontier reasoning & agentic flagship (1M context) |
+| | `Gemini 4 Neon` | \$3.00 | \$0.15 | \$15.00 | 4th-gen balanced high-frequency workhorse (all budgets unified) |
+| | `Gemini 4 Hydrogen` | \$1.50 | \$0.075 | \$7.50 | 4th-gen fast low-latency coding & agentic execution |
+| | `Gemini 4 Argon` | \$4.00 | \$0.20 | \$20.00 | Deprecated preview (auto-routed to Carbon pricing) |
+| | `Gemini 3.1 Pro` / `3 Pro` | \$2.00 | \$0.20 | \$12.00 | 3.x advanced reasoning & image Pro models |
+| | `Gemini 3 Flash` | \$0.50 | \$0.05 | \$3.00 | 3rd-gen fast general reasoning model |
+| | `Gemini 3.1 Flash Lite` | \$0.25 | \$0.025 | \$1.50 | 3rd-gen lightweight ultra-fast model |
+| | `Gemini 3.8 Pro` / `3.7 Pro` | \$1.25 | \$0.3125 | \$5.00 | 3.7/3.8 deep reasoning & architecture |
+| | `Gemini 3.8 Flash` / `3.7 Flash` | \$0.10 | \$0.025 | \$0.40 | 3.x high-throughput Flash (all thinking budgets unified) |
+| | `Gemini 2.5 Pro` | \$1.25 | \$0.125 | \$10.00 | 2.5 deep reasoning flagship |
+| | `Gemini 2.5 Flash` | \$0.30 | \$0.03 | \$2.50 | 2.5 high-efficiency long-context Flash |
+| | `Claude Opus 5.5` / `Sonnet 5.5` | Dynamic Match | Dynamic Match | Dynamic Match | Natively resolved from AGY enums + `gen_metadata` auto-discovery |
+| | `Gemini 2.0 Flash` / `1.5 Flash` | \$0.10 / \$0.075 | \$0.025 / \$0.01875 | \$0.40 / \$0.30 | Classic multimodal speed models |
+| **OpenAI Codex / GPT** | `gpt-6.3-astra` / `6.2-astra` | \$8.00 | \$0.40 | \$40.00 | Frontier reasoning & computer-use flagship |
+| | `gpt-6.2-sol` / `6.1-sol` / `6-sol` | \$2.00 | \$0.10 | \$10.00 | Gen-6 flagship intelligence & balanced generation |
+| | `gpt-6.1-terra` | \$1.00 | \$0.05 | \$5.00 | Gen-6 visual reasoning & balanced efficiency |
+| | `gpt-6-luna` | \$0.10 | \$0.01 | \$0.50 | Gen-6 ultra-fast economy model |
+| | `gpt-5.6-sol` | \$2.50 | \$1.25 | \$10.00 | 5.6 highly reliable software engineering model |
+| | `gpt-5.6-terra` / `5.6-luna` | \$1.00 / \$0.15 | \$0.50 / \$0.075 | \$4.00 / \$0.60 | 5.6 balanced & low-latency models |
+| | `gpt-5.3-codex` / `gpt-5.4` | \$1.75 | \$0.175 | \$14.00 | 5.3/5.4 specialized coding reasoning models |
+| | `gpt-5-codex` / `gpt-5` | \$1.25 | \$0.125 | \$10.00 | GPT-5 Codex standard software engineering model |
+| | `o3` / `gpt-4.1` | \$2.00 | \$0.50 | \$8.00 | Reasoning o3 & GPT-4.1 flagship |
+| | `o4-mini` / `o3-mini` | \$1.10 | \$0.275 / \$0.55 | \$4.40 | STEM & competitive coding reasoning mini models |
+| | `gpt-4o` / `gpt-4o-mini` | \$2.50 / \$0.15 | \$1.25 / \$0.075 | \$10.00 / \$0.60 | Classic general coding models |
+| | `o1` (OpenAI o1) | \$15.00 | \$7.50 | \$60.00 | Classic deep RL chain-of-thought reasoning |
+| **DeepSeek** | `deepseek-v4.1-flash` | \$0.15 | \$0.003 | \$0.60 | V4.1-Flash 1M-context speed edition (standard hours) |
 | | `deepseek-flash` / `v4-flash` | \$0.14 | \$0.014 | \$0.28 | Ultra-low cache pricing speed model |
-| | `deepseek-reasoner` (R1) | \$0.55 | \$0.14 | \$2.19 | Open reasoning long chain-of-thought |
-| | `deepseek-r1` / `v4-pro` | \$0.55 | \$0.14 | \$2.19 | Next-gen large-parameter reasoning |
-| **Anthropic Claude** | `Claude Fable 5.1` | \$10.00 | \$0.25 | \$50.00 | 5.1 Top-tier reasoning/agentic flagship (low cache read) |
-| | `Claude Fable 5` | \$10.00 | \$1.00 | \$50.00 | Generation 5 deep reasoning agent model |
+| | `deepseek-v4-pro` / `reasoner` / `r1` | \$0.55 | \$0.14 | \$2.19 | Long chain-of-thought & V4-Pro reasoning |
+| **Anthropic Claude** | `Claude Fable 5.2` / `Mythos 5.2` | \$8.00 | \$0.20 | \$40.00 | 5.2 latest frontier reasoning/agentic flagship |
+| | `Claude Fable 5.1` / `Fable 5` | \$10.00 | \$0.25 / \$1.00 | \$50.00 | Gen-5.0/5.1 deep reasoning agent models |
 | | `Claude Opus 5.5` | \$4.00 | \$0.20 | \$20.00 | 5.5 High-efficiency architecture & code flagship |
-| | `Claude Opus 5` | \$5.00 | \$0.50 | \$25.00 | Generation 5 long-horizon knowledge & refactoring |
-| | `Claude Opus 4.7` / `3 Opus` | \$15.00 | \$1.50 | \$75.00 | Classic premier deep reasoning flagship |
-| | `Claude Sonnet 5.5` | \$2.00 | \$0.10 | \$10.00 | 5.5 Next-gen balanced software engineering workhorse |
-| | `Claude 3.7 Sonnet` | \$3.00 | \$0.30 | \$15.00 | Hybrid thinking & software development flagship |
-| | `Claude 3.5 Sonnet` | \$3.00 | \$0.30 | \$15.00 | Industry gold-standard coding benchmark |
+| | `Claude Opus 5` | \$5.00 | \$0.50 | \$25.00 | Gen-5 long-horizon knowledge & refactoring |
+| | `Claude Opus 4.8` / `4.7` / `4.6` / `4.5` | \$5.00 | \$0.50 | \$25.00 | 4.5–4.8 Opus deep reasoning flagships |
+| | `Claude 4 Opus` / `3 Opus` | \$15.00 | \$1.50 | \$75.00 | Classic heavyweight deep reasoning flagships |
+| | `Claude Sonnet 5.5` / `Sonnet 5` | \$2.00 | \$0.10 / \$0.20 | \$10.00 | Gen-5 balanced software engineering workhorses |
+| | `Claude Sonnet 4.6` / `4.5` / `4` / `3.7` / `3.5` | \$3.00 | \$0.30 | \$15.00 | Classic & 4.x software engineering standards |
 | | `Claude Haiku 5.5` | \$0.10 | \$0.01 | \$0.50 | 5.5 Ultra-high throughput & lowest cost |
-| | `Claude 3.5 Haiku` | \$0.80 | \$0.08 | \$4.00 | High-efficiency responsive lightweight model |
-| | `Claude 3 Haiku` | \$0.25 | \$0.025 | \$1.25 | Classic fast lightweight workhorse |
+| | `Claude 4.5 Haiku` | \$1.00 | \$0.10 | \$5.00 | 4.5 fast lightweight agent model |
+| | `Claude 3.5 Haiku` / `3 Haiku` | \$0.80 / \$0.25 | \$0.08 / \$0.025 | \$4.00 / \$1.25 | Classic responsive lightweight models |
 | **OpenCode / Domestic Flagships** | `qwen3.7-max` (Tongyi) | \$2.50 | \$0.60 | \$10.00 | Flagship large-scale logic model |
-| | `glm-5.2` (Zhipu) | \$1.00 | \$0.20 | \$2.00 | High-performance cost-effective coding model |
+| | `glm-5.2` / `glm-5.1` (Zhipu) | \$1.00 / \$1.40 | \$0.20 / \$0.26 | \$2.00 / \$4.40 | High-performance cost-effective coding models |
+| | `kimi-k2.7-code` / `kimi-k2.6` | \$0.95 | \$0.19 | \$4.00 | Moonshot AI long-context coding flagships |
 | | `minimax-m3` | \$1.00 | \$0.25 | \$4.00 | Long-context understanding model |
+| | `mimo-v2.5-free` | \$0.00 | \$0.00 | \$0.00 | Free promotional high-speed model |
 
-### 3. Fallback Heuristics for Custom Models
-When encountering unlisted or custom fine-tuned model identifiers, the system infers tier pricing automatically:
-- Names containing `fable`: \$10.00 Uncached / \$0.25 Cached / \$50.00 Output
-- Names containing `opus`: \$4.00 ~ \$15.00 tier (default fallback \$5.00 Uncached / \$0.50 Cached / \$25.00 Output)
-- Names containing `sonnet`: \$2.00 ~ \$3.00 tier (default fallback \$3.00 Uncached / \$0.30 Cached / \$15.00 Output)
-- Names containing `haiku`: \$0.10 ~ \$0.80 tier (default fallback \$0.80 Uncached / \$0.08 Cached / \$4.00 Output)
-- Names containing `argon`: \$2.00 Uncached / \$0.10 Cached / \$10.00 Output
-- Names containing `flash`, `luna`, `mini`: \$0.10 Uncached / \$0.025 Cached / \$0.40 Output
-- Names containing `pro`, `astra`, `reasoner`, `r1`: \$2.50 Uncached / \$0.625 Cached / \$10.00 Output
-- Unrecognized models: Safe default of \$1.00 Uncached / \$0.25 Cached / \$4.00 Output
+### 3. Dynamic Auto-Discovery & Fallback Heuristics
+When encountering newly released or custom model identifiers:
+- **Antigravity `gen_metadata` Auto-Discovery**: `scan_antigravity` automatically inspects local `gen_metadata` protobuf records (`model_enum` + display name/slug) so future AGY models are resolved without manual ID updates.
+- **Keyword Fallback Heuristics**:
+  - `-free` suffix: \$0.00 free tier
+  - `fable` / `mythos`: \$8.00 Uncached / \$0.20 Cached / \$40.00 Output
+  - `opus`: 5.x -> \$4.00 / \$0.20 / \$20.00; 4.5–4.8 -> \$5.00 / \$0.50 / \$25.00; older -> \$15.00 / \$1.50 / \$75.00
+  - `sonnet`: 5.x -> \$2.00 / \$0.10 / \$10.00; older -> \$3.00 / \$0.30 / \$15.00
+  - `haiku`: 5.x -> \$0.10 / \$0.01 / \$0.50; older -> \$0.80 / \$0.08 / \$4.00
+  - `carbon` / `argon`: \$4.00 / \$0.20 / \$20.00
+  - `neon`: \$3.00 / \$0.15 / \$15.00
+  - `hydrogen`: \$1.50 / \$0.075 / \$7.50
+  - `astra`: \$8.00 / \$0.40 / \$40.00; `sol`: \$2.00 / \$0.10 / \$10.00; `terra`: \$1.00 / \$0.05 / \$5.00
+  - `flash`, `luna`, `mini`, `nano`: \$0.10 / \$0.025 / \$0.40
+  - `pro`, `reasoner`, `r1`: \$2.00 / \$0.20 / \$10.00
+  - Unrecognized models: Safe default of \$1.00 Uncached / \$0.25 Cached / \$4.00 Output
 
 ---
 
